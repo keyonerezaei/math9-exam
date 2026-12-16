@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه آزمون آنلاین ریاضی پایه نهم | دبیر: کیوان رضائی</title>
+  
+  <!-- فونت وزیرمتن (Vazirmatn) برای نمایش زیبا و خوانای فارسی -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* جهت‌دهی صحیح برای عبارات ریاضی و فرمول‌ها در متن فارسی */
+    .math-expr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: rgba(241, 245, 249, 0.9);
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      font-weight: 600;
+      margin: 0 2px;
+    }
+
+    /* انیمیشن نرم جابجایی صفحات */
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* استایل‌های مخصوص چاپ کارنامه */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- نوار بالای صفحه (هدر) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="header-exam-title" class="font-bold text-slate-800 text-base sm:text-lg leading-tight">آزمون تستی ریاضی پایه نهم</h1>
+          <p id="header-exam-subtitle" class="text-xs text-slate-500">دی‌ماه ۱۴۰۴ • دبیر: کیوان رضائی</p>
+        </div>
+      </div>
+
+      <!-- بخش وضعیت آزمون هنگام برگزاری -->
+      <div id="exam-header-controls" class="hidden flex items-center gap-3 sm:gap-5">
+        <div class="hidden md:flex flex-col items-end">
+          <span class="text-xs text-slate-500">پیشرفت پاسخ‌گویی</span>
+          <div class="flex items-center gap-2 mt-1">
+            <div class="w-32 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="header-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="header-progress-text" class="text-xs font-bold text-slate-700">۰ از ۲۰</span>
+          </div>
+        </div>
+
+        <div id="timer-badge" class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 text-indigo-800 px-3 py-1.5 rounded-xl font-bold text-sm sm:text-base">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timer-display" dir="ltr">45:00</span>
+        </div>
+      </div>
+
+      <!-- دکمه ورود به پنل دبیر در صفحه اول -->
+      <div id="landing-header-actions" class="no-print">
+        <button onclick="openTeacherLoginModal()" class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 px-3.5 py-2 rounded-xl transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          پنل مدیریت و ویرایش (ویژه دبیر)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- محتوای اصلی برنامه -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== ۱. صفحه ورود و شروع آزمون ==================== -->
+    <section id="view-landing" class="fade-in max-w-3xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- بنر بالای کارت -->
+        <div class="bg-gradient-to-l from-indigo-700 via-indigo-600 to-blue-600 p-6 sm:p-8 text-white">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium mb-3">
+            <span>دبیرستان متوسطه اول شهید مطهری کیلان</span>
+            <span>•</span>
+            <span>دی‌ماه ۱۴۰۴</span>
+          </div>
+          <h2 id="landing-title" class="text-2xl sm:text-3xl font-extrabold mb-2">آزمون تستی ریاضی پایه نهم</h2>
+          <p id="landing-teacher" class="text-indigo-100 text-sm sm:text-base">طراح و دبیر: کیوان رضائی • ارزیابی آنلاین با تصحیح خودکار و کارنامه تحلیلی</p>
+        </div>
+
+        <!-- کارت مشخصات آزمون -->
+        <div class="p-6 sm:p-8">
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center">
+              <span class="block text-xs text-slate-500 mb-1">تعداد سؤالات</span>
+              <span id="landing-q-count" class="text-lg sm:text-xl font-extrabold text-slate-800">۲۰ سؤال</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center">
+              <span class="block text-xs text-slate-500 mb-1">مدت زمان آزمون</span>
+              <span id="landing-duration" class="text-lg sm:text-xl font-extrabold text-indigo-600">۴۵ دقیقه</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center">
+              <span class="block text-xs text-slate-500 mb-1">نمره کل</span>
+              <span class="text-lg sm:text-xl font-extrabold text-emerald-600">۲۰ نمره</span>
+            </div>
+          </div>
+
+          <!-- فرم مشخصات دانش‌آموز -->
+          <form id="student-start-form" onsubmit="handleStartExam(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">نام و نام خانوادگی دانش‌آموز <span class="text-rose-500">*</span></label>
+                <input type="text" id="student-name" required placeholder="مثلاً: امیرعلی محمدی"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-sm" />
+              </div>
+              <div>
+                <label for="student-class" class="block text-sm font-semibold text-slate-700 mb-1.5">کلاس / شماره صندلی <span class="text-rose-500">*</span></label>
+                <input type="text" id="student-class" required placeholder="مثلاً: نهم الف - صندلی ۱۲"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-sm" />
+              </div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 space-y-1.5">
+              <div class="font-bold flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                راهنمای شرکت در آزمون:
+              </div>
+              <ul class="list-disc list-inside space-y-1 text-amber-800 pr-1">
+                <li>آزمون دارای نمره منفی نیست؛ با دقت گزینه‌ها را بررسی کنید.</li>
+                <li>می‌توانید سؤالات شک‌دار را <strong>«نشان‌دار»</strong> کنید تا در پایان سریع‌تر مرور نمایید.</li>
+                <li>پس از اتمام زمان یا زدن دکمه «پایان آزمون»، کارنامه و پاسخ تشریحی بلافاصله نمایش داده می‌شود.</li>
+              </ul>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2 text-base">
+              <span>شروع رسمی آزمون</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ۲. محیط برگزاری آزمون ==================== -->
+    <section id="view-exam" class="hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- ستون اصلی: کارت سؤال و گزینه‌ها -->
+        <div class="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8">
+          <!-- نوار اطلاعات بالای سؤال -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span id="q-number-badge" class="bg-indigo-600 text-white font-bold px-3.5 py-1 rounded-xl text-sm">سؤال ۱ از ۲۰</span>
+              <span id="q-student-info" class="text-xs text-slate-500 font-medium"></span>
+            </div>
+
+            <button id="btn-toggle-flag" onclick="toggleFlagCurrent()" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+              </svg>
+              <span id="flag-btn-text">نشان‌دار کردن برای مرور</span>
+            </button>
+          </div>
+
+          <!-- متن سؤال -->
+          <div id="question-text-container" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed mb-6">
+            <!-- متن سؤال به صورت داینامیک قرار می‌گیرد -->
+          </div>
+
+          <!-- لیست گزینه‌ها -->
+          <div id="options-container" class="space-y-3 mb-6">
+            <!-- گزینه‌ها به صورت داینامیک قرار می‌گیرند -->
+          </div>
+
+          <!-- دکمه پاک کردن انتخاب -->
+          <div class="flex justify-end mb-6">
+            <button id="btn-clear-choice" onclick="clearCurrentChoice()" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              پاک کردن گزینه انتخابی (لغو انتخاب)
+            </button>
+          </div>
+
+          <!-- دکمه‌های ناوبری قبلی / بعدی -->
+          <div class="flex items-center justify-between pt-5 border-t border-slate-100 gap-3">
+            <button id="btn-prev-q" onclick="goToQuestion(currentQuestionIndex - 1)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm disabled:opacity-40 disabled:pointer-events-none transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+              سؤال قبلی
+            </button>
+
+            <button id="btn-next-q" onclick="goToQuestion(currentQuestionIndex + 1)" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all shadow-sm">
+              <span>سؤال بعدی</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ستون کناری: نقشه سؤالات و ثبت نهایی -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-800 text-sm">نقشه و ناوبری سریع سؤالات</h3>
+              <span id="nav-answered-count" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">۰ / ۲۰</span>
+            </div>
+
+            <!-- شبکه دکمه‌های شماره سؤال -->
+            <div id="question-grid" class="grid grid-cols-5 gap-2 mb-4">
+              <!-- دکمه‌ها با جاوااسکریپت ساخته می‌شوند -->
+            </div>
+
+            <!-- راهنمای رنگ‌ها -->
+            <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-600 pt-3 border-t border-slate-100">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>
+                <span>پاسخ داده‌شده</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>
+                <span>نشان‌دار شده</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                <span>پاسخ داده‌نشده</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded ring-2 ring-indigo-600 bg-white inline-block"></span>
+                <span>سؤال فعلی</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- دکمه پایان آزمون -->
+          <button onclick="openFinishConfirmModal()" class="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-lg shadow-emerald-200/70 transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            پایان آزمون و ثبت نهایی
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ۳. صفحه کارنامه و تحلیل نتایج ==================== -->
+    <section id="view-result" class="hidden fade-in space-y-6">
+      <!-- کارت خلاصه کارنامه -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 print-shadow-none">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-100">
+          <div>
+            <span class="inline-block text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-2">کارنامه رسمی آزمون آنلاین</span>
+            <h2 id="res-student-title" class="text-xl sm:text-2xl font-extrabold text-slate-800">کارنامه دانش‌آموز</h2>
+            <p id="res-meta-info" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 no-print">
+            <button onclick="window.print()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              چاپ / ذخیره کارنامه (PDF)
+            </button>
+            <button onclick="returnToLanding()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-all">
+              بازگشت به صفحه اول
+            </button>
+          </div>
+        </div>
+
+        <!-- آمار عددی کارنامه -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 pt-6">
+          <div class="col-span-2 sm:col-span-1 bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-center">
+            <span class="block text-xs text-indigo-700 font-semibold mb-1">نمره از ۲۰</span>
+            <span id="res-score-20" class="text-2xl sm:text-3xl font-black text-indigo-700">۰</span>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+            <span class="block text-xs text-slate-500 mb-1">درصد کل</span>
+            <span id="res-percent" class="text-xl sm:text-2xl font-extrabold text-slate-800">۰٪</span>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+            <span class="block text-xs text-emerald-700 mb-1">پاسخ صحیح</span>
+            <span id="res-correct" class="text-xl sm:text-2xl font-extrabold text-emerald-600">۰</span>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center">
+            <span class="block text-xs text-rose-700 mb-1">پاسخ غلط</span>
+            <span id="res-wrong" class="text-xl sm:text-2xl font-extrabold text-rose-600">۰</span>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
+            <span class="block text-xs text-amber-700 mb-1">نزده (بی‌پاسخ)</span>
+            <span id="res-unanswered" class="text-xl sm:text-2xl font-extrabold text-amber-600">۰</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- مرور تشریحی تک‌تک سؤالات -->
+      <div class="space-y-4">
+        <h3 class="text-lg font-extrabold text-slate-800 px-1">تحلیل و پاسخ‌نامه تشریحی سؤالات</h3>
+        <div id="review-questions-list" class="space-y-4">
+          <!-- کارت‌های مرور سؤال اینجا رندر می‌شوند -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ۴. پنل مدیریت و ویرایش سؤالات (ویژه دبیر) ==================== -->
+    <section id="view-admin" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">پنل مدیریت آزمون و بانک سؤالات (ویژه دبیر)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">تغییرات شما به‌صورت خودکار در مرورگر ذخیره می‌شود.</p>
+          </div>
+          <button onclick="returnToLanding()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-all">
+            خروج از پنل و بازگشت به آزمون
+          </button>
+        </div>
+
+        <!-- تب‌های پنل دبیر -->
+        <div class="flex flex-wrap gap-2 pt-5">
+          <button id="tab-btn-questions" onclick="switchAdminTab('questions')" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition-all">
+            مدیریت و ویرایش سؤالات (<span id="admin-q-badge">۲۰</span>)
+          </button>
+          <button id="tab-btn-settings" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            تنظیمات آزمون و زمان
+          </button>
+          <button id="tab-btn-results" onclick="switchAdminTab('results')" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+            کارنامه شرکت‌کنندگان (<span id="admin-res-badge">۰</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- محتوای تب ۱: مدیریت سؤالات -->
+      <div id="admin-tab-questions" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+          <button onclick="openQuestionEditorModal(null)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            افزودن سؤال جدید
+          </button>
+
+          <button onclick="confirmResetDefaultQuestions()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition-all">
+            بازگردانی ۲۰ سؤال پیش‌فرض ریاضی نهم
+          </button>
+        </div>
+
+        <div id="admin-questions-list" class="space-y-3">
+          <!-- لیست سؤالات برای ویرایش/حذف -->
+        </div>
+      </div>
+
+      <!-- محتوای تب ۲: تنظیمات آزمون -->
+      <div id="admin-tab-settings" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 max-w-2xl">
+        <h3 class="font-bold text-slate-800 text-lg mb-4">تنظیمات عمومی آزمون</h3>
+        <form onsubmit="saveExamSettings(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">عنوان آزمون</label>
+            <input type="text" id="setting-title" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">نام دبیر و توضیحات هدر</label>
+            <input type="text" id="setting-subtitle" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">مدت زمان آزمون (به دقیقه)</label>
+              <input type="number" id="setting-duration" min="1" max="180" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">رمز ورود به پنل دبیر</label>
+              <input type="text" id="setting-password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-all">
+            ذخیره تنظیمات
+          </button>
+        </form>
+      </div>
+
+      <!-- محتوای تب ۳: جدول نتایج شرکت‌کنندگان -->
+      <div id="admin-tab-results" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-bold text-slate-800 text-lg">لیست نمرات ثبت‌شده در این مرورگر</h3>
+          <div class="flex items-center gap-2">
+            <button onclick="exportResultsCSV()" class="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              خروجی اکسل (CSV)
+            </button>
+            <button onclick="clearAllResults()" class="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-xl transition-all">
+              پاک کردن تاریخچه نتایج
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <th class="p-3 font-bold">ردیف</th>
+                <th class="p-3 font-bold">نام و نام خانوادگی</th>
+                <th class="p-3 font-bold">کلاس / صندلی</th>
+                <th class="p-3 font-bold">نمره از ۲۰</th>
+                <th class="p-3 font-bold">درصد</th>
+                <th class="p-3 font-bold">صحیح / غلط / نزده</th>
+                <th class="p-3 font-bold">تاریخ و ساعت</th>
+              </tr>
+            </thead>
+            <tbody id="admin-results-tbody" class="divide-y divide-slate-100">
+              <!-- ردیف‌های نتایج -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- فوتر -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    سامانه آزمون آنلاین ریاضی پایه نهم • دبیرستان متوسطه اول شهید مطهری کیلان (دبیر: کیوان رضائی)
+  </footer>
+
+  <!-- ==================== مودال‌های سامانه (بدون استفاده از alert/confirm) ==================== -->
+
+  <!-- ۱. مودال ورود دبیر -->
+  <div id="modal-teacher-login" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-800">ورود به پنل مدیریت دبیر</h3>
+        <button onclick="closeModal('modal-teacher-login')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+        برای ویرایش سؤالات، تغییر زمان آزمون یا مشاهده کارنامه‌ها رمز عبور را وارد کنید.
+        <span class="block mt-1 font-bold text-indigo-600">راهنمای رمز پیش‌فرض: <span id="hint-password" dir="ltr">1234</span></span>
+      </p>
+      <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
+        <input type="password" id="teacher-password-input" required placeholder="رمز عبور را وارد کنید..."
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm text-center tracking-widest" dir="ltr" />
+        <p id="teacher-login-error" class="hidden text-xs text-rose-600 font-semibold text-center">رمز عبور وارد شده صحیح نیست!</p>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm">ورود به پنل</button>
+          <button type="button" onclick="closeModal('modal-teacher-login')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ۲. مودال تأیید پایان آزمون -->
+  <div id="modal-finish-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl fade-in">
+      <h3 class="text-lg font-extrabold text-slate-800 mb-2">پایان آزمون و ثبت نهایی</h3>
+      <p id="finish-confirm-summary" class="text-sm text-slate-600 mb-5 leading-relaxed"></p>
+      <div class="flex gap-2.5">
+        <button onclick="finalizeExam(false)" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm">بله، ثبت نهایی و مشاهده کارنامه</button>
+        <button onclick="closeModal('modal-finish-confirm')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">بازگشت به آزمون</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ۳. مودال افزودن / ویرایش سؤال (ویژه دبیر) -->
+  <div id="modal-question-editor" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-xl my-8 fade-in">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <h3 id="editor-modal-title" class="text-lg font-extrabold text-slate-800">ویرایش سؤال</h3>
+        <button onclick="closeModal('modal-question-editor')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+
+      <form onsubmit="saveEditedQuestion(event)" class="space-y-4">
+        <input type="hidden" id="edit-q-index" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">متن صورت سؤال</label>
+          <textarea id="edit-q-text" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm"></textarea>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-slate-700">گزینه‌ها (دکمه دایره‌ای کنار گزینه صحیح را انتخاب کنید)</label>
+            <button type="button" onclick="addOptionInputRow()" class="text-xs font-semibold text-indigo-600 hover:underline">+ افزودن گزینه</button>
+          </div>
+          <div id="edit-options-list" class="space-y-2">
+            <!-- ردیف‌های گزینه -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">توضیح آموزشی و پاسخ تشریحی (نمایش در کارنامه)</label>
+          <textarea id="edit-q-explanation" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm"></textarea>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="submit" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm">ذخیره تغییرات سؤال</button>
+          <button type="button" onclick="closeModal('modal-question-editor')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نوتیفیکیشن توست (Toast) -->
+  <div id="toast-notification" class="hidden fixed bottom-5 left-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in"></div>
+
+  <script>
+    // ==================== داده‌های پیش‌فرض ۲۰ سؤال دقیق ریاضی نهم ====================
+    const DEFAULT_SETTINGS = {
+      title: 'آزمون تستی ریاضی پایه نهم',
+      subtitle: 'دی‌ماه ۱۴۰۴ • دبیر: کیوان رضائی',
+      durationMinutes: 45,
+      adminPassword: '1234'
+    };
+
+    const DEFAULT_QUESTIONS = [
+      {
+        q: 'درستی یا نادرستی عبارت زیر را مشخص کنید: «عددی وجود دارد که هم گویا و هم گنگ باشد.»',
+        options: ['درست (√)', 'نادرست (×)'],
+        correctIndex: 1,
+        explanation: 'مجموعه‌های اعداد گویا و گنگ اشتراکی ندارند و هیچ عددی هم‌زمان گویا و گنگ نیست.'
+      },
+      {
+        q: 'درستی یا نادرستی عبارت زیر را مشخص کنید: «عددهای منفی ریشه سوم ندارند.»',
+        options: ['درست (√)', 'نادرست (×)'],
+        correctIndex: 1,
+        explanation: 'هر عدد حقیقی (مثبت، منفی یا صفر) دقیقاً یک ریشه سوم حقیقی دارد؛ مثلاً ریشه سوم 8- برابر 2- است.'
+      },
+      {
+        q: 'درستی یا نادرستی عبارت زیر را مشخص کنید: «نمایش اعشاری کسر 1/4 مختوم می‌باشد.»',
+        options: ['درست (√)', 'نادرست (×)'],
+        correctIndex: 0,
+        explanation: 'حاصل تقسیم 1 بر 4 برابر 0.25 است که یک عدد اعشاری مختوم است.'
+      },
+      {
+        q: 'درستی یا نادرستی عبارت زیر را مشخص کنید: «چهار عدد زوج متوالی یک مجموعه را مشخص می‌کند.»',
+        options: ['درست (√)', 'نادرست (×)'],
+        correctIndex: 0,
+        explanation: 'چهار عدد زوج متوالی مشخص و متمایز کاملاً تعریف‌شده هستند و یک مجموعه را تشکیل می‌دهند.'
+      },
+      {
+        q: 'اجتماع مجموعه اعداد گویا و گنگ را مجموعه ...... می‌نامند.',
+        options: ['اعداد حقیقی (R)', 'اعداد صحیح (Z)', 'اعداد طبیعی (N)', 'اعداد حسابی (W)'],
+        correctIndex: 0,
+        explanation: 'اجتماع اعداد گویا (Q) و اعداد گنگ (Q\') برابر مجموعه اعداد حقیقی (R) است.'
+      },
+      {
+        q: 'به استدلالی که درستی موضوع مورد نظر را نتیجه دهد ...... گوییم.',
+        options: ['برهان (اثبات)', 'فرض', 'حدس', 'مثال نقض'],
+        correctIndex: 0,
+        explanation: 'استدلال منطقی که از فرض‌ها به حکم می‌رسد، برهان یا اثبات نامیده می‌شود.'
+      },
+      {
+        q: 'نسبت تشابه دو شکل هم‌نهشت برابر ...... است.',
+        options: ['۱', '۰', '۲', '۱/۲'],
+        correctIndex: 0,
+        explanation: 'در دو شکل هم‌نهشت، طول اضلاع متناظر برابر است؛ بنابراین نسبت تشابه آن‌ها برابر ۱ است.'
+      },
+      {
+        q: 'حاصل عبارت |-5| + |-3| کدام است؟',
+        options: ['۸', '۲', '۲-', '۸-'],
+        correctIndex: 0,
+        explanation: 'قدر مطلق 5- برابر 5 و قدر مطلق 3- برابر 3 است؛ پس 5 + 3 = 8.'
+      },
+      {
+        q: 'کدام گزینه گویا شده مخرج کسر 6 / √3 است؟',
+        options: ['2√3', '3√2', '√6', '5√6'],
+        correctIndex: 0,
+        explanation: 'با ضرب صورت و مخرج در √3 داریم: (6√3) / 3 = 2√3.'
+      },
+      {
+        q: 'بزرگ‌ترین عدد در کدام گزینه آمده است؟',
+        options: ['8³', '(0.1)⁸', '3⁻⁵', '4⁻⁷'],
+        correctIndex: 0,
+        explanation: '8³ = 512 بزرگ‌تر از 1 است در حالی که سه گزینه دیگر همگی بین 0 و 1 هستند.'
+      },
+      {
+        q: 'کدام گزینه یک مجموعه تهی را مشخص می‌کند؟',
+        options: ['عددهای دورقمی و زوج اول', 'عددهای صحیح بین -۱ و ۱', 'مجموعه شمارنده‌های عدد ۱۲', 'مجموعه اعداد طبیعی کوچک‌تر از ۵'],
+        correctIndex: 0,
+        explanation: 'تنها عدد اول زوج عدد ۲ است که یک‌رقمی است؛ بنابراین هیچ عدد اول زوج دورقمی وجود ندارد.'
+      },
+      {
+        q: 'کدام گزینه نشان‌دهنده مجموع قدرمطلق‌های دو عدد a و b می‌باشد؟',
+        options: ['|a| + |b|', '|a + b|', '|ab|', '|a| |b|'],
+        correctIndex: 0,
+        explanation: 'مجموع قدرمطلق‌های دو عدد یعنی قدرمطلق اولی به علاوه قدرمطلق دومی: |a| + |b|.'
+      },
+      {
+        q: 'اعضای مجموعه B = {2x | x ∈ N , -1 < x ≤ 2} کدام است؟',
+        options: ['{2, 4}', '{0, 2, 4}', '{-2, 0, 2, 4}', '{1, 2}'],
+        correctIndex: 0,
+        explanation: 'اعداد طبیعی که شرط -1 < x ≤ 2 را دارند فقط 1 و 2 هستند؛ با ضرب در 2 اعضای B برابر {2, 4} می‌شود.'
+      },
+      {
+        q: 'در پرتاب هم‌زمان یک تاس و یک سکه، تعداد کل حالات فضای نمونه و احتمال «رو آمدن سکه و ظاهر شدن عدد زوج در تاس» به ترتیب کدام است؟',
+        options: ['۱۲ حالت و 1/4', '۱۲ حالت و 1/2', '۶ حالت و 1/4', '۸ حالت و 1/6'],
+        correctIndex: 0,
+        explanation: 'کل حالات 2 × 6 = 12 و حالات مطلوب {(رو,2), (رو,4), (رو,6)} یعنی 3 حالت است؛ پس احتمال برابر 3/12 = 1/4 است.'
+      },
+      {
+        q: 'با توجه به نمودار مجموعه‌های A و B (که A = {1, 2, 3, 9} و B = {2, 6, 7, 9} است)، کدام گزینه درست است؟',
+        options: ['A ∩ B = {2, 9} و n(A ∪ B) = 6', 'A ∩ B = {1, 3} و n(A ∪ B) = 4', 'A - B = {2, 9} و n(A ∪ B) = 8', 'A ∩ B = {6, 7} و n(A ∪ B) = 6'],
+        correctIndex: 0,
+        explanation: 'اشتراک دو مجموعه {2, 9} و اجتماع آن‌ها {1, 2, 3, 6, 7, 9} دارای ۶ عضو است.'
+      },
+      {
+        q: 'کدام گزینه شامل یک عدد گویا بین 3/5 و 2/3 و یک عدد گنگ بین √3 و 3 است؟',
+        options: ['عدد گویا: 19/30 و عدد گنگ: √5', 'عدد گویا: 1/2 و عدد گنگ: √2', 'عدد گویا: 4/5 و عدد گنگ: √10', 'عدد گویا: 3/4 و عدد گنگ: √7'],
+        correctIndex: 0,
+        explanation: '3/5 = 18/30 و 2/3 = 20/30 پس 19/30 بین آن‌هاست؛ همچنین 3 = √9 است و √5 بین √3 و √9 قرار دارد.'
+      },
+      {
+        q: 'حاصل عبارت رادیکالی √((√3 - 800)²) بدون استفاده از قدرمطلق کدام است؟',
+        options: ['800 - √3', '√3 - 800', '800 + √3', '-800 - √3'],
+        correctIndex: 0,
+        explanation: 'چون √3 < 800 است، عبارت داخل قدرمطلق منفی است و قرینه آن یعنی 800 - √3 بیرون می‌آید.'
+      },
+      {
+        q: 'حاصل عبارت 3√50 - √72 + 2√45 - 2√20 کدام است؟',
+        options: ['9√2 + 2√5', '9√2 - 2√5', '15√2 + 6√5', '3√2 + 2√5'],
+        correctIndex: 0,
+        explanation: '15√2 - 6√2 + 6√5 - 4√5 = 9√2 + 2√5.'
+      },
+      {
+        q: 'نماد علمی اعداد ۳۷۱۰۰۰۰۰ و ۰/۰۰۰۰۰۷۱۲ به ترتیب کدام است؟',
+        options: ['3.71 × 10⁷ و 7.12 × 10⁻⁶', '3.71 × 10⁸ و 7.12 × 10⁻⁵', '37.1 × 10⁶ و 7.12 × 10⁻⁷', '3.71 × 10⁷ و 7.12 × 10⁶'],
+        correctIndex: 0,
+        explanation: 'برای عدد بزرگ ممیز ۷ رقم به چپ (10⁷) و برای عدد کوچک ممیز ۶ رقم به راست (10⁻⁶) منتقل می‌شود.'
+      },
+      {
+        q: 'مثلث ABC به اضلاع ۴ و ۵ و ۸ با مثلث MNP متشابه است؛ اگر اضلاع مثلث MNP به ترتیب از کوچک به بزرگ x - 1 ، 10 ، x + 7 باشد، مقدار x کدام است؟',
+        options: ['۹', '۵', '۷', '۱۱'],
+        correctIndex: 0,
+        explanation: 'نسبت تشابه از ضلع میانی 10 / 5 = 2 به دست می‌آید؛ پس x - 1 = 8 ⇒ x = 9.'
+      }
+    ];
+
+    // ==================== کلیدهای ذخیره‌سازی در LocalStorage ====================
+    const STORAGE_KEYS = {
+      QUESTIONS: 'math9_exam_questions_v1',
+      SETTINGS: 'math9_exam_settings_v1',
+      RESULTS: 'math9_exam_results_v1'
+    };
+
+    // ==================== وضعیت (State) برنامه ====================
+    let examSettings = loadSettings();
+    let questions = loadQuestions();
+    let recordedResults = loadResults();
+
+    let currentStudent = { name: '', classInfo: '' };
+    let userAnswers = []; // آرایه‌ای به طول سؤالات؛ مقدار null یعنی نزده
+    let flaggedQuestions = []; // آرایه boolean
+    let currentQuestionIndex = 0;
+    let remainingSeconds = 0;
+    let timerInterval = null;
+    let examStartTime = null;
+
+    // ==================== توابع بارگذاری و ذخیره‌سازی ====================
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : { ...DEFAULT_SETTINGS };
+      } catch (e) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function loadQuestions() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.QUESTIONS);
+        const parsed = saved ? JSON.parse(saved) : null;
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      }
+    }
+
+    function loadResults() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.RESULTS);
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistQuestions() {
+      localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(questions));
+      updateLandingInfo();
+    }
+
+    function persistSettings() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(examSettings));
+      updateLandingInfo();
+    }
+
+    function persistResults() {
+      localStorage.setItem(STORAGE_KEYS.RESULTS, JSON.stringify(recordedResults));
+    }
+
+    // ==================== قالب‌بندی عبارات ریاضی (LTR داخل متن فارسی) ====================
+    function formatMathText(text) {
+      if (!text) return '';
+      // ابتدا کاراکترهای خطرناک HTML را امن می‌کنیم
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // تشخیص عبارات ریاضی شامل نمادهای رادیکال، قدرمطلق، مجموعه، توان، کسر یا متغیرهای لاتین
+      const mathPattern = /([A-Za-z0-9√|{}∈∩∪≤≥≠×÷±\^\(\)\[\]\/\\\.\-\+\=\s⁰¹²³⁴⁵⁶⁷⁸⁹⁻]*[A-Za-z√|{}∈∩∪≤≥≠×÷±\^⁰¹²³⁴⁵⁶⁷⁸⁹⁻][A-Za-z0-9√|{}∈∩∪≤≥≠×÷±\^\(\)\[\]\/\\\.\-\+\=\s⁰¹²³⁴⁵⁶⁷⁸⁹⁻]*|\b\d+\/\d+\b)/g;
+
+      return escaped.replace(mathPattern, (match) => {
+        const trimmed = match.trim();
+        // اگر فقط یک حرف یا فاصله ساده بود و نماد ریاضی نداشت، دست نزنیم
+        if (!trimmed || trimmed.length < 2 && !/[√∈∩∪≤≥≠×÷±]/.test(trimmed)) {
+          return match;
+        }
+        const leadingSpace = match.startsWith(' ') ? ' ' : '';
+        const trailingSpace = match.endsWith(' ') ? ' ' : '';
+        return `${leadingSpace}<span class="math-expr">${trimmed}</span>${trailingSpace}`;
+      });
+    }
+
+    function toPersianDigits(num) {
+      const persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(num).replace(/\d/g, d => persian[d]);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-notification');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // ==================== مدیریت نمایش صفحات ====================
+    function showView(viewId) {
+      ['view-landing', 'view-exam', 'view-result', 'view-admin'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+
+      const examControls = document.getElementById('exam-header-controls');
+      const landingActions = document.getElementById('landing-header-actions');
+
+      if (viewId === 'view-exam') {
+        examControls.classList.remove('hidden');
+        landingActions.classList.add('hidden');
+      } else {
+        examControls.classList.add('hidden');
+        landingActions.classList.toggle('hidden', viewId !== 'view-landing');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateLandingInfo() {
+      document.getElementById('header-exam-title').textContent = examSettings.title;
+      document.getElementById('header-exam-subtitle').textContent = examSettings.subtitle;
+      document.getElementById('landing-title').textContent = examSettings.title;
+      document.getElementById('landing-teacher').textContent = `${examSettings.subtitle} • ارزیابی آنلاین با تصحیح خودکار`;
+      document.getElementById('landing-q-count').textContent = `${toPersianDigits(questions.length)} سؤال`;
+      document.getElementById('landing-duration').textContent = `${toPersianDigits(examSettings.durationMinutes)} دقیقه`;
+      document.getElementById('hint-password').textContent = examSettings.adminPassword;
+    }
+
+    function returnToLanding() {
+      stopTimer();
+      updateLandingInfo();
+      showView('view-landing');
+    }
+
+    // ==================== منطق برگزاری آزمون ====================
+    function handleStartExam(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('student-name').value.trim();
+      const classInput = document.getElementById('student-class').value.trim();
+
+      if (!nameInput || !classInput) return;
+
+      currentStudent = { name: nameInput, classInfo: classInput };
+      userAnswers = new Array(questions.length).fill(null);
+      flaggedQuestions = new Array(questions.length).fill(false);
+      currentQuestionIndex = 0;
+      remainingSeconds = examSettings.durationMinutes * 60;
+      examStartTime = new Date();
+
+      document.getElementById('q-student-info').textContent = `داوطلب: ${currentStudent.name} (${currentStudent.classInfo})`;
+
+      startTimer();
+      renderQuestionMap();
+      renderCurrentQuestion();
+      updateProgressIndicators();
+      showView('view-exam');
+    }
+
+    function startTimer() {
+      stopTimer();
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerUI();
+        if (remainingSeconds <= 0) {
+          stopTimer();
+          showToast('زمان آزمون به پایان رسید! آزمون به‌صورت خودکار ثبت شد.');
+          finalizeExam(true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+      const secs = Math.max(0, remainingSeconds) % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      document.getElementById('timer-display').textContent = formatted;
+
+      const badge = document.getElementById('timer-badge');
+      if (remainingSeconds <= 120) {
+        badge.className = 'flex items-center gap-2 bg-rose-50 border border-rose-300 text-rose-700 px-3 py-1.5 rounded-xl font-bold text-sm sm:text-base animate-pulse';
+      } else {
+        badge.className = 'flex items-center gap-2 bg-indigo-50 border border-indigo-200 text-indigo-800 px-3 py-1.5 rounded-xl font-bold text-sm sm:text-base';
+      }
+    }
+
+    function renderCurrentQuestion() {
+      const item = questions[currentQuestionIndex];
+      const total = questions.length;
+
+      document.getElementById('q-number-badge').textContent = `سؤال ${toPersianDigits(currentQuestionIndex + 1)} از ${toPersianDigits(total)}`;
+      document.getElementById('question-text-container').innerHTML = formatMathText(item.q);
+
+      // وضعیت دکمه نشان‌دار کردن
+      const flagBtn = document.getElementById('btn-toggle-flag');
+      const flagText = document.getElementById('flag-btn-text');
+      if (flaggedQuestions[currentQuestionIndex]) {
+        flagBtn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border transition-all bg-amber-100 text-amber-800 border-amber-300';
+        flagText.textContent = 'نشان‌دار شده (حذف نشان)';
+      } else {
+        flagBtn.className = 'flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700';
+        flagText.textContent = 'نشان‌دار کردن برای مرور';
+      }
+
+      // رندر گزینه‌ها
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      const optionLetters = ['الف', 'ب', 'ج', 'د', 'هـ', 'و'];
+
+      item.options.forEach((optText, idx) => {
+        const isSelected = userAnswers[currentQuestionIndex] === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectOption(idx);
+        btn.className = isSelected
+          ? 'w-full text-right p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 flex items-center gap-3.5 transition-all shadow-sm'
+          : 'w-full text-right p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 hover:bg-slate-50 flex items-center gap-3.5 transition-all';
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold shrink-0 ${
+            isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+          }">${optionLetters[idx] || idx + 1}</span>
+          <span class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">${formatMathText(optText)}</span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // نمایش دکمه پاک کردن انتخاب در صورت انتخاب شدن گزینه
+      const clearBtn = document.getElementById('btn-clear-choice');
+      if (userAnswers[currentQuestionIndex] !== null) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      // وضعیت دکمه‌های قبلی و بعدی
+      document.getElementById('btn-prev-q').disabled = currentQuestionIndex === 0;
+      const nextBtn = document.getElementById('btn-next-q');
+      if (currentQuestionIndex === total - 1) {
+        nextBtn.innerHTML = `<span>بررسی و ثبت نهایی</span>`;
+        nextBtn.onclick = openFinishConfirmModal;
+      } else {
+        nextBtn.innerHTML = `<span>سؤال بعدی</span><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>`;
+        nextBtn.onclick = () => goToQuestion(currentQuestionIndex + 1);
+      }
+
+      renderQuestionMap();
+    }
+
+    function selectOption(optionIdx) {
+      userAnswers[currentQuestionIndex] = optionIdx;
+      renderCurrentQuestion();
+      updateProgressIndicators();
+    }
+
+    function clearCurrentChoice() {
+      userAnswers[currentQuestionIndex] = null;
+      renderCurrentQuestion();
+      updateProgressIndicators();
+    }
+
+    function toggleFlagCurrent() {
+      flaggedQuestions[currentQuestionIndex] = !flaggedQuestions[currentQuestionIndex];
+      renderCurrentQuestion();
+    }
+
+    function goToQuestion(index) {
+      if (index >= 0 && index < questions.length) {
+        currentQuestionIndex = index;
+        renderCurrentQuestion();
+      }
+    }
+
+    function renderQuestionMap() {
+      const grid = document.getElementById('question-grid');
+      grid.innerHTML = '';
+
+      questions.forEach((_, idx) => {
+        const isCurrent = idx === currentQuestionIndex;
+        const isAnswered = userAnswers[idx] !== null;
+        const isFlagged = flaggedQuestions[idx];
+
+        let colorClasses = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        if (isFlagged) {
+          colorClasses = 'bg-amber-400 text-slate-900 border-amber-500 font-bold';
+        } else if (isAnswered) {
+          colorClasses = 'bg-emerald-500 text-white border-emerald-600 font-bold';
+        }
+
+        if (isCurrent) {
+          colorClasses += ' ring-2 ring-indigo-600 ring-offset-1';
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => goToQuestion(idx);
+        btn.className = `h-9 rounded-xl border text-xs transition-all flex items-center justify-center ${colorClasses}`;
+        btn.textContent = toPersianDigits(idx + 1);
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateProgressIndicators() {
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      const total = questions.length;
+      const percent = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+
+      document.getElementById('header-progress-bar').style.width = `${percent}%`;
+      document.getElementById('header-progress-text').textContent = `${toPersianDigits(answeredCount)} از ${toPersianDigits(total)}`;
+      document.getElementById('nav-answered-count').textContent = `${toPersianDigits(answeredCount)} / ${toPersianDigits(total)}`;
+    }
+
+    function openFinishConfirmModal() {
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      const unansweredCount = questions.length - answeredCount;
+      const flaggedCount = flaggedQuestions.filter(Boolean).length;
+
+      let summary = `شما به <strong>${toPersianDigits(answeredCount)} سؤال</strong> از ${toPersianDigits(questions.length)} سؤال پاسخ داده‌اید.`;
+      if (unansweredCount > 0) {
+        summary += `<br><span class="text-amber-700 font-semibold">• تعداد ${toPersianDigits(unansweredCount)} سؤال بدون پاسخ (نزده) باقی مانده است.</span>`;
+      }
+      if (flaggedCount > 0) {
+        summary += `<br><span class="text-amber-700 font-semibold">• تعداد ${toPersianDigits(flaggedCount)} سؤال نشان‌دار شده دارید.</span>`;
+      }
+      summary += `<br><br>آیا از پایان آزمون و مشاهده کارنامه مطمئن هستید؟`;
+
+      document.getElementById('finish-confirm-summary').innerHTML = summary;
+      document.getElementById('modal-finish-confirm').classList.remove('hidden');
+    }
+
+    function finalizeExam(isAutoSubmit) {
+      closeModal('modal-finish-confirm');
+      stopTimer();
+
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      questions.forEach((q, idx) => {
+        const ans = userAnswers[idx];
+        if (ans === null) {
+          unanswered++;
+        } else if (ans === q.correctIndex) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      });
+
+      const total = questions.length;
+      const scoreOutOf20 = total > 0 ? Number(((correct / total) * 20).toFixed(2)) : 0;
+      const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const nowStr = new Date().toLocaleString('fa-IR');
+
+      // ذخیره در تاریخچه نتایج مرورگر برای پنل دبیر
+      recordedResults.unshift({
+        name: currentStudent.name,
+        classInfo: currentStudent.classInfo,
+        score20: scoreOutOf20,
+        percentage,
+        correct,
+        wrong,
+        unanswered,
+        date: nowStr
+      });
+      persistResults();
+
+      // نمایش اطلاعات کارنامه
+      document.getElementById('res-student-title').textContent = `کارنامه ${currentStudent.name}`;
+      document.getElementById('res-meta-info').textContent = `کلاس/شماره صندلی: ${currentStudent.classInfo} • ${examSettings.title} • تاریخ ثبت: ${nowStr}`;
+      document.getElementById('res-score-20').textContent = toPersianDigits(scoreOutOf20);
+      document.getElementById('res-percent').textContent = `${toPersianDigits(percentage)}٪`;
+      document.getElementById('res-correct').textContent = toPersianDigits(correct);
+      document.getElementById('res-wrong').textContent = toPersianDigits(wrong);
+      document.getElementById('res-unanswered').textContent = toPersianDigits(unanswered);
+
+      // رندر تحلیل تک‌تک سؤالات
+      const reviewList = document.getElementById('review-questions-list');
+      reviewList.innerHTML = '';
+      const optionLetters = ['الف', 'ب', 'ج', 'د', 'هـ', 'و'];
+
+      questions.forEach((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = userAns === q.correctIndex;
+        const isUnanswered = userAns === null;
+
+        let statusBadge = '';
+        let cardBorder = '';
+        if (isUnanswered) {
+          statusBadge = '<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">نزده (بی‌پاسخ)</span>';
+          cardBorder = 'border-amber-200';
+        } else if (isCorrect) {
+          statusBadge = '<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">پاسخ صحیح ✓</span>';
+          cardBorder = 'border-emerald-200';
+        } else {
+          statusBadge = '<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">پاسخ غلط ✕</span>';
+          cardBorder = 'border-rose-200';
+        }
+
+        const optionsHtml = q.options.map((opt, optIdx) => {
+          const isThisCorrect = optIdx === q.correctIndex;
+          const isThisUser = optIdx === userAns;
+
+          let optStyle = 'bg-slate-50 border-slate-200 text-slate-700';
+          let tag = '';
+          if (isThisCorrect) {
+            optStyle = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+            tag = '<span class="mr-auto text-xs font-bold text-emerald-700">✓ گزینه صحیح</span>';
+          } else if (isThisUser && !isThisCorrect) {
+            optStyle = 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
+            tag = '<span class="mr-auto text-xs font-bold text-rose-700">✕ انتخاب شما</span>';
+          }
+
+          return `
+            <div class="p-3 rounded-xl border flex items-center gap-2.5 text-sm ${optStyle}">
+              <span class="w-6 h-6 rounded-lg bg-white/80 border border-current/20 flex items-center justify-center text-xs font-bold shrink-0">${optionLetters[optIdx] || optIdx + 1}</span>
+              <span>${formatMathText(opt)}</span>
+              ${tag}
+            </div>
+          `;
+        }).join('');
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-5 border ${cardBorder} shadow-sm print-shadow-none`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">سؤال ${toPersianDigits(idx + 1)}</span>
+            ${statusBadge}
+          </div>
+          <p class="font-bold text-slate-800 text-sm sm:text-base mb-4 leading-relaxed">${formatMathText(q.q)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+            ${optionsHtml}
+          </div>
+          ${q.explanation ? `
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <strong class="text-indigo-700">توضیح آموزشی:</strong> ${formatMathText(q.explanation)}
+            </div>
+          ` : ''}
+        `;
+        reviewList.appendChild(card);
+      });
+
+      showView('view-result');
+    }
+
+    // ==================== پنل مدیریت دبیر ====================
+    function openTeacherLoginModal() {
+      document.getElementById('teacher-password-input').value = '';
+      document.getElementById('teacher-login-error').classList.add('hidden');
+      document.getElementById('hint-password').textContent = examSettings.adminPassword;
+      document.getElementById('modal-teacher-login').classList.remove('hidden');
+      setTimeout(() => document.getElementById('teacher-password-input').focus(), 100);
+    }
+
+    function handleTeacherLogin(event) {
+      event.preventDefault();
+      const entered = document.getElementById('teacher-password-input').value;
+      if (entered === examSettings.adminPassword) {
+        closeModal('modal-teacher-login');
+        openAdminPanel();
+      } else {
+        document.getElementById('teacher-login-error').classList.remove('hidden');
+      }
+    }
+
+    function openAdminPanel() {
+      renderAdminQuestions();
+      renderAdminResults();
+      loadSettingsIntoForm();
+      switchAdminTab('questions');
+      showView('view-admin');
+    }
+
+    function switchAdminTab(tabName) {
+      ['questions', 'settings', 'results'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all';
+      });
+      document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+      document.getElementById(`tab-btn-${tabName}`).className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition-all';
+    }
+
+    function renderAdminQuestions() {
+      document.getElementById('admin-q-badge').textContent = toPersianDigits(questions.length);
+      const list = document.getElementById('admin-questions-list');
+      list.innerHTML = '';
+
+      questions.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+        card.innerHTML = `
+          <div class="space-y-1.5 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-lg">سؤال ${toPersianDigits(idx + 1)}</span>
+              <span class="text-xs text-emerald-700 font-semibold">پاسخ صحیح: ${formatMathText(item.options[item.correctIndex] || '')}</span>
+            </div>
+            <p class="text-sm font-bold text-slate-800">${formatMathText(item.q)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openQuestionEditorModal(${idx})" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-all">
+              ویرایش
+            </button>
+            <button onclick="deleteQuestion(${idx})" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition-all">
+              حذف
+            </button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function openQuestionEditorModal(index) {
+      const isNew = index === null;
+      document.getElementById('editor-modal-title').textContent = isNew ? 'افزودن سؤال جدید' : `ویرایش سؤال ${toPersianDigits(index + 1)}`;
+      document.getElementById('edit-q-index').value = isNew ? '-1' : index;
+
+      const qData = isNew
+        ? { q: '', options: ['', '', '', ''], correctIndex: 0, explanation: '' }
+        : questions[index];
+
+      document.getElementById('edit-q-text').value = qData.q;
+      document.getElementById('edit-q-explanation').value = qData.explanation || '';
+
+      const optsContainer = document.getElementById('edit-options-list');
+      optsContainer.innerHTML = '';
+      qData.options.forEach((opt, optIdx) => {
+        addOptionInputRow(opt, optIdx === qData.correctIndex);
+      });
+
+      document.getElementById('modal-question-editor').classList.remove('hidden');
+    }
+
+    function addOptionInputRow(value = '', isChecked = false) {
+      const optsContainer = document.getElementById('edit-options-list');
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      row.innerHTML = `
+        <input type="radio" name="correct-opt-radio" ${isChecked ? 'checked' : ''} class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 cursor-pointer" title="انتخاب به عنوان پاسخ صحیح" />
+        <input type="text" value="${value.replace(/"/g, '&quot;')}" required placeholder="متن گزینه..." class="opt-text-input flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+        <button type="button" onclick="removeOptionRow(this)" class="text-slate-400 hover:text-rose-600 px-2 py-1 text-sm font-bold" title="حذف گزینه">✕</button>
+      `;
+      optsContainer.appendChild(row);
+    }
+
+    function removeOptionRow(btn) {
+      const container = document.getElementById('edit-options-list');
+      if (container.children.length <= 2) {
+        showToast('هر سؤال حداقل باید ۲ گزینه داشته باشد.');
+        return;
+      }
+      const row = btn.parentElement;
+      const wasChecked = row.querySelector('input[type="radio"]').checked;
+      row.remove();
+      if (wasChecked && container.firstElementChild) {
+        container.firstElementChild.querySelector('input[type="radio"]').checked = true;
+      }
+    }
+
+    function saveEditedQuestion(event) {
+      event.preventDefault();
+      const idx = parseInt(document.getElementById('edit-q-index').value, 10);
+      const qText = document.getElementById('edit-q-text').value.trim();
+      const explanation = document.getElementById('edit-q-explanation').value.trim();
+
+      const rows = Array.from(document.getElementById('edit-options-list').children);
+      const options = [];
+      let correctIndex = 0;
+
+      rows.forEach((row, i) => {
+        const val = row.querySelector('.opt-text-input').value.trim();
+        const checked = row.querySelector('input[type="radio"]').checked;
+        options.push(val);
+        if (checked) correctIndex = i;
+      });
+
+      const newObj = { q: qText, options, correctIndex, explanation };
+
+      if (idx === -1) {
+        questions.push(newObj);
+        showToast('سؤال جدید با موفقیت به آزمون اضافه شد.');
+      } else {
+        questions[idx] = newObj;
+        showToast('تغییرات سؤال ذخیره شد.');
+      }
+
+      persistQuestions();
+      renderAdminQuestions();
+      closeModal('modal-question-editor');
+    }
+
+    function deleteQuestion(index) {
+      if (questions.length <= 1) {
+        showToast('حداقل یک سؤال باید در آزمون باقی بماند.');
+        return;
+      }
+      questions.splice(index, 1);
+      persistQuestions();
+      renderAdminQuestions();
+      showToast('سؤال مورد نظر حذف شد.');
+    }
+
+    function confirmResetDefaultQuestions() {
+      questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      persistQuestions();
+      renderAdminQuestions();
+      showToast('۲۰ سؤال پیش‌فرض ریاضی نهم بازیابی شدند.');
+    }
+
+    function loadSettingsIntoForm() {
+      document.getElementById('setting-title').value = examSettings.title;
+      document.getElementById('setting-subtitle').value = examSettings.subtitle;
+      document.getElementById('setting-duration').value = examSettings.durationMinutes;
+      document.getElementById('setting-password').value = examSettings.adminPassword;
+    }
+
+    function saveExamSettings(event) {
+      event.preventDefault();
+      examSettings.title = document.getElementById('setting-title').value.trim();
+      examSettings.subtitle = document.getElementById('setting-subtitle').value.trim();
+      examSettings.durationMinutes = Math.max(1, parseInt(document.getElementById('setting-duration').value, 10) || 45);
+      examSettings.adminPassword = document.getElementById('setting-password').value.trim() || '1234';
+      persistSettings();
+      showToast('تنظیمات آزمون با موفقیت ذخیره شد.');
+    }
+
+    function renderAdminResults() {
+      document.getElementById('admin-res-badge').textContent = toPersianDigits(recordedResults.length);
+      const tbody = document.getElementById('admin-results-tbody');
+      tbody.innerHTML = '';
+
+      if (recordedResults.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">هنوز هیچ آزمونی در این مرورگر ثبت نشده است.</td></tr>`;
+        return;
+      }
+
+      recordedResults.forEach((res, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-slate-600">${toPersianDigits(idx + 1)}</td>
+          <td class="p-3 font-bold text-slate-800">${res.name}</td>
+          <td class="p-3 text-slate-600">${res.classInfo}</td>
+          <td class="p-3 font-extrabold text-indigo-700">${toPersianDigits(res.score20)}</td>
+          <td class="p-3 font-semibold">${toPersianDigits(res.percentage)}٪</td>
+          <td class="p-3 text-xs">
+            <span class="text-emerald-600 font-bold">${toPersianDigits(res.correct)} صحیح</span> /
+            <span class="text-rose-600 font-bold">${toPersianDigits(res.wrong)} غلط</span> /
+            <span class="text-amber-600 font-bold">${toPersianDigits(res.unanswered)} نزده</span>
+          </td>
+          <td class="p-3 text-xs text-slate-500">${res.date}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportResultsCSV() {
+      if (recordedResults.length === 0) {
+        showToast('داده‌ای برای خروجی گرفتن وجود ندارد.');
+        return;
+      }
+      const headers = ['ردیف', 'نام و نام خانوادگی', 'کلاس / صندلی', 'نمره از ۲۰', 'درصد', 'تعداد صحیح', 'تعداد غلط', 'تعداد نزده', 'تاریخ ثبت'];
+      const rows = recordedResults.map((r, i) => [
+        i + 1,
+        `"${r.name}"`,
+        `"${r.classInfo}"`,
+        r.score20,
+        `${r.percentage}%`,
+        r.correct,
+        r.wrong,
+        r.unanswered,
+        `"${r.date}"`
+      ]);
+
+      // افزودن BOM برای پشتیبانی کامل از حروف فارسی در اکسل
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Ninth_Grade_Math_Results.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAllResults() {
+      recordedResults = [];
+      persistResults();
+      renderAdminResults();
+      showToast('تاریخچه نتایج پاک شد.');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    // مقداردهی اولیه هنگام باز شدن صفحه
+    window.addEventListener('DOMContentLoaded', () => {
+      updateLandingInfo();
+    });
+  </script>
+</body>
+</html>
